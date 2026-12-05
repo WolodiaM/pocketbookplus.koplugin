@@ -79,6 +79,7 @@ local function save(key, v) settings:save("lockscreen." .. key, v) end
 
 local function mode() return setting("mode", MODE_COVER) end
 local function progressBar() return setting("progress_bar", true) end
+local function progressBarEverywhere() return setting("progress_bar_everywhere", false) end
 local function powerOff() return setting("poweroff", true) end
 local function bootLogo() return setting("bootlogo", false) end
 -- "fit", "fill" or "stretch". The boolean `lockscreen.fill` is still read so
@@ -467,7 +468,7 @@ end
 local function writePowerOff(reason)
     if not powerOff() then return true end
     local w, h = panelSize()
-    local ok = writeImage(composeCover(w, h, false), POWEROFF_COVER, true)
+    local ok = writeImage(composeCover(w, h, progressBar() and progressBarEverywhere()), POWEROFF_COVER, true)
     logger.info("PocketBookPlus lockscreen: power-off cover written (" .. tostring(reason) .. ")", ok and "ok" or "FAILED")
     return ok
 end
@@ -620,6 +621,7 @@ local DEBOUNCE_S = 8
 local function writeProgressIfChanged(reason)
     local whole = State.percent and math.floor(State.percent * 100)
     if whole and whole ~= State.written_percent then
+        if progressBarEverywhere() then writePowerOff(reason or "progress") end
         writeLockImages(reason or "progress")
     end
 end
@@ -821,6 +823,15 @@ function LockScreen.menuItems(ctx)
             checked_func = progressBar,
             callback = function()
                 save("progress_bar", not progressBar())
+                refresh(ctx, "setting")
+            end,
+        },
+        {
+            text = _("Progress bar on the cover for power off screen"),
+            enabled_func = function() return mode() == MODE_COVER and progressBar() end,
+            checked_func = progressBarEverywhere,
+            callback = function()
+                save("progress_bar_everywhere", not progressBarEverywhere())
                 refresh(ctx, "setting")
             end,
         },
