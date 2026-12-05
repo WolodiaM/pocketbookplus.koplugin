@@ -845,7 +845,7 @@ function LockScreen.menuItems(ctx)
             end,
         },
         {
-            text = _("Use colored image."),
+            text = _("Use colored images"),
             help_text = _([[Image would be stored and processed in RGB888 color format. Tested on PocketBook Verse Pro Color.]]),
             checked_func = coloredImage,
             callback = function()
